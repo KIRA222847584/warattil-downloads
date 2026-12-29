@@ -1,0 +1,23 @@
+name: Copy APK release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified APK from warattil-site
+        run: |
+          curl -L --fail --retry 5 -o Wartil_v1.3.5.apk https://github.com/KIRA222847584/warattil-site/releases/download/v1.3.4/Wartil_v1.3.4.apk
+          ls -l Wartil_v1.3.5.apk
+          echo "8b8de6a4037301391d2237af54e8864e3d80ff6668fedce10b15be4655ca1ff6  Wartil_v1.3.5.apk" | sha256sum -c -
+      - name: Publish release in this repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.3.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.3.4 Wartil_v1.3.5.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v1.3.4 Wartil_v1.3.5.apk --repo "$GITHUB_REPOSITORY" --title "Warattil v1.3.4" --notes "Warattil v1.3.4. APK file: Wartil_v1.3.5.apk (157762405 bytes). SHA-256: 8b8de6a4037301391d2237af54e8864e3d80ff6668fedce10b15be4655ca1ff6. Download from the official website: https://warattil.eu.cc/"
+          fi
