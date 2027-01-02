@@ -9,8 +9,10 @@ jobs:
     steps:
       - name: Download APK from Google Drive and verify SHA-256
         run: |
-          curl -L --fail --retry 5 -o Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk "https://drive.usercontent.google.com/download?id=1jkSQuGrxpW4V2Sn0YBF_5rLAlr6hmcH9&export=download&confirm=t"
+          python3 -m pip install --quiet gdown
+          python3 -m gdown "https://drive.google.com/uc?id=1jkSQuGrxpW4V2Sn0YBF_5rLAlr6hmcH9" -O Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk
           ls -l Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk
+          file Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk
           echo "6ff4c6fa1f6c23cd303078283d80279fba42a2076637d2827ec49103cfd0ec9c  Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk" | sha256sum -c -
       - name: Publish v1.4.0 release in this repo
         env:
