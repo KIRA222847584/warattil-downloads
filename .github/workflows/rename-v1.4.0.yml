@@ -1,0 +1,41 @@
+name: Rename Warattil v1.4.0 APK asset
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Phase to run
+        required: true
+        type: choice
+        options:
+          - add-renamed
+          - remove-old
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: 6ff4c6fa1f6c23cd303078283d80279fba42a2076637d2827ec49103cfd0ec9c
+    steps:
+      - name: Add renamed asset Wartil_v1.4.0.apk and verify
+        if: inputs.action == 'add-renamed'
+        run: |
+          gh release download v1.4.0 --repo "$GITHUB_REPOSITORY" --pattern "Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk"
+          echo "$SHA  Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk" | sha256sum -c -
+          cp Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk Wartil_v1.4.0.apk
+          echo "$SHA  Wartil_v1.4.0.apk" | sha256sum -c -
+          gh release upload v1.4.0 Wartil_v1.4.0.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit v1.4.0 --repo "$GITHUB_REPOSITORY" --notes "Warattil v1.4.0 APK. File: Wartil_v1.4.0.apk. SHA-256: $SHA"
+          mkdir -p verify
+          gh release download v1.4.0 --repo "$GITHUB_REPOSITORY" --pattern "Wartil_v1.4.0.apk" --dir verify
+          ls -l verify
+          echo "$SHA  verify/Wartil_v1.4.0.apk" | sha256sum -c -
+          gh release view v1.4.0 --repo "$GITHUB_REPOSITORY"
+      - name: Remove old debug asset after renamed asset verified
+        if: inputs.action == 'remove-old'
+        run: |
+          gh release download v1.4.0 --repo "$GITHUB_REPOSITORY" --pattern "Wartil_v1.4.0.apk"
+          echo "$SHA  Wartil_v1.4.0.apk" | sha256sum -c -
+          gh release delete-asset v1.4.0 Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk --repo "$GITHUB_REPOSITORY" --yes
+          gh release view v1.4.0 --repo "$GITHUB_REPOSITORY"
