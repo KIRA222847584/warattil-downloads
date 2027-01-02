@@ -1,0 +1,32 @@
+name: Publish Warattil v1.4.0 APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from Google Drive and verify SHA-256
+        run: |
+          curl -L --fail --retry 5 -o Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk "https://drive.usercontent.google.com/download?id=1jkSQuGrxpW4V2Sn0YBF_5rLAlr6hmcH9&export=download&confirm=t"
+          ls -l Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk
+          echo "6ff4c6fa1f6c23cd303078283d80279fba42a2076637d2827ec49103cfd0ec9c  Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk" | sha256sum -c -
+      - name: Publish v1.4.0 release in this repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.4.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.4.0 Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v1.4.0 Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk --repo "$GITHUB_REPOSITORY" --title "Warattil v1.4.0" --notes "Warattil v1.4.0 APK. File: Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk. SHA-256: 6ff4c6fa1f6c23cd303078283d80279fba42a2076637d2827ec49103cfd0ec9c"
+          fi
+      - name: Verify published asset by re-downloading it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p verify
+          gh release download v1.4.0 --repo "$GITHUB_REPOSITORY" --pattern "Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk" --dir verify
+          ls -l verify
+          echo "6ff4c6fa1f6c23cd303078283d80279fba42a2076637d2827ec49103cfd0ec9c  verify/Wartil_v1.4.0_warsh_full_dots_tashkeel_debug.apk" | sha256sum -c -
+          gh release view v1.4.0 --repo "$GITHUB_REPOSITORY"
